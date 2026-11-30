@@ -1,5 +1,3 @@
-const { path } = require("../app");
-const book = require("../models/book");
 const Book = require("../models/book");
 const fs = require("fs");
 const path = require("path");
@@ -131,4 +129,53 @@ exports.deleteBook = (req, res) => {
         .catch((error) => res.status(400).json({ error }));
     });
   });
+};
+
+///****************************************************************///NOTATIONS ///****************************************************************///
+
+exports.rateBooks = (req, res, next) => {
+  Book.findOne({
+    _id: req.params.id,
+  })
+    .then((book) => {
+      if (!book) {
+        res.status(404).json({ message: "Le livre n'existe pas" });
+        return;
+      }
+      const alreadyRated = book.ratings.some((rating) => {
+        return req.auth.userId === rating.userId;
+      });
+
+      if (alreadyRated) {
+        res.status(400).json({ message: "Vous avez déjà noté ce livre !" });
+        return;
+      }
+      if (req.body.rating < 0 || req.body.rating > 5) {
+        res.status(400).json({
+          message: " la note doit etre comprise entre 0 et 5 inclus ",
+        });
+        return;
+      }
+      book.ratings.push({ userId: req.auth.userId, grade: req.body.rating });
+      //   calcul de la moyenne    //
+      const sum = book.ratings.reduce(
+        (total, rating) => total + rating.grade,
+        0,
+      );
+      const averageratingCalcul = sum / book.ratings.length;
+      book.averageRating = Math.round(averageratingCalcul);
+      book
+        .save()
+        .then(() => res.status(200).json(book))
+        .catch((error) => res.status(400).json({ error }));
+    })
+    .catch((error) => res.status(400).json({ error }));
+};
+
+exports.bookBestRating = (req, res, next) => {
+  Book.find()
+    .sort({ averageRating: -1 })
+    .limit(3)
+    .then((books) => res.status(200).json(books))
+    .catch((error) => res.status(400).json({ error }));
 };
