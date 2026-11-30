@@ -1,9 +1,20 @@
+const { path } = require("../app");
 const book = require("../models/book");
 const Book = require("../models/book");
 const fs = require("fs");
+const path = require("path");
 
 exports.createBook = (req, res, next) => {
   const bookObject = JSON.parse(req.body.book);
+  if (!Number(bookObject.year)) {
+    fs.unlink(path.join("images", req.file.filename), () => {
+      res
+        .status(400)
+        .json({ message: "Le champ Year ne doit comporter que des chiffres." });
+    });
+
+    return;
+  }
   delete bookObject._id;
   delete bookObject._userId;
   const book = new Book({
@@ -38,7 +49,7 @@ exports.getOneBook = (req, res, next) => {
     });
 };
 
-exports.getAllBooks = (req,res) => {
+exports.getAllBooks = (req, res, next) => {
   Book.find()
     .then((books) => {
       res.status(200).json(books);
@@ -74,6 +85,20 @@ exports.modifyBook = (req, res) => {
       }
     : { ...req.body };
   function updateBook() {
+    if (!Number(bookObject.year)) {
+      if (req.file) {
+        fs.unlink(path.join("images", req.file.filename), () => {
+          res.status(400).json({
+            message: "Le champ Year ne doit comporter que des chiffres.",
+          });
+        });
+      } else {
+        res.status(400).json({
+          message: "Le champ Year ne doit comporter que des chiffres.",
+        });
+      }
+      return;
+    }
     Book.updateOne(
       { _id: req.params.id },
       { ...bookObject, _id: req.params.id },
