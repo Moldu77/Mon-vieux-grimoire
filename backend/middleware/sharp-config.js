@@ -12,6 +12,14 @@ module.exports = (req, res, next) => {
   const newFileName = path.parse(req.file.filename).name + ".webp";
   sharp(originalPath)
     .webp({ quality: 80 })
+    /*  
+    .resize({
+     width: 800,
+     height: 600,
+     fit: sharp.fit.inside,
+     withoutEnlargement: true,
+     }) // Resize the image to a width of 800px while maintaining aspect ratio
+    */
     .toFile(path.join("images", newFileName))
     .then(() => {
       fs.unlink(originalPath, (err) => {
