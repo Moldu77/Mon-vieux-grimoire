@@ -10,6 +10,7 @@ Le projet comprend :
 ## Fonctionnalités
 
 - Inscription et connexion des utilisateurs (mots de passe hachés avec bcrypt, authentification par token JWT valable 24 h).
+- Vérification du format de l'email et de la robustesse du mot de passe à l'inscription.
 - Consultation de la liste des livres et du détail d'un livre (sans être connecté).
 - Ajout, modification et suppression d'un livre par l'utilisateur qui l'a créé.
 - Envoi d'une image de couverture, convertie automatiquement au format WebP (qualité 80) avec Sharp.
@@ -21,7 +22,7 @@ Le projet comprend :
 | Partie   | Outils                                                         |
 | -------- | -------------------------------------------------------------- |
 | Frontend | React 18, React Router, Axios, React Hook Form                 |
-| Backend  | Node.js, Express 5, Mongoose, bcrypt, jsonwebtoken, Multer, Sharp, dotenv |
+| Backend  | Node.js, Express 5, Mongoose, bcrypt, jsonwebtoken, Multer, Sharp, dotenv, password-validator, email-validator |
 | Base de données | MongoDB (Atlas)                                         |
 
 ## Prérequis
@@ -34,7 +35,7 @@ Le projet comprend :
 ### 1. Cloner le dépôt
 
 ```bash
-git clone <https://github.com/Moldu77/Mon-vieux-grimoire.git>
+git clone https://github.com/Moldu77/Mon-vieux-grimoire.git
 cd Mon-vieux-grimoire
 ```
 
@@ -100,6 +101,25 @@ Le site est accessible sur `http://localhost:3000`.
 | POST    | `/signup` | `{ email, password }`    | `{ message }`                |
 | POST    | `/login`  | `{ email, password }`    | `{ userId, token }`          |
 
+À l'inscription, l'email doit avoir un format valide et le mot de passe doit respecter les règles suivantes :
+
+- entre 6 et 50 caractères ;
+- au moins une majuscule et une minuscule ;
+- au moins deux chiffres ;
+- aucun espace ;
+- ne pas être un mot de passe trop courant (`Passw0rd`, `Password123`).
+
+Si le mot de passe est refusé, l'API répond `400` avec un tableau contenant un message pour chaque règle non respectée, par exemple :
+
+```json
+[
+  "Votre mot de passe doit comporter au moins une majuscule ",
+  "Votre mot de passe ne doit pas contenir d'espace"
+]
+```
+
+Si l'email est invalide, la réponse est `400` avec `{ "message": "l'email est erroné" }`. Un email déjà utilisé est également refusé (`400`).
+
 ### Livres — `/api/books`
 
 Les routes marquées 🔒 nécessitent l'en-tête `Authorization: Bearer <token>`.
@@ -116,13 +136,13 @@ Les routes marquées 🔒 nécessitent l'en-tête `Authorization: Bearer <token>
 
 Pour la notation, l'utilisateur est toujours identifié par le token : un éventuel `userId` envoyé dans le corps est ignoré, il est donc impossible de noter au nom de quelqu'un d'autre.
 
-Les images sont servies statiquement depuis `/images/<nom-du-fichier>.webp`.
+Les images sont renommées à partir de l'horodatage de l'envoi (le nom d'origine n'est pas conservé) et servies statiquement depuis `/images/<horodatage>.webp`.
 
 ### Codes d'erreur
 
 | Code | Signification |
 | ---- | ------------- |
-| 400  | Requête invalide (champ manquant, année non numérique, note hors de 0 à 5, livre déjà noté…) |
+| 400  | Requête invalide (email ou mot de passe non conforme, email déjà utilisé, champ manquant, année non numérique, note hors de 0 à 5, livre déjà noté…) |
 | 401  | Token absent, invalide ou expiré, ou identifiants de connexion incorrects |
 | 403  | Action réservée au créateur du livre (modification, suppression) |
 | 404  | Livre introuvable |

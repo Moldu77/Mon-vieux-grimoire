@@ -11,6 +11,8 @@ const customMessagePassword = {
   digits: "Votre mot de passe doit comporter au moins deux chiffres",
   max: "50 caractères maximum",
   lowercase: "Votre mot de passe doit comporter au moins une minuscule",
+  spaces: "Votre mot de passe ne doit pas contenir d'espace",
+  oneOf: "Ce mot de passe est trop courant, choisissez-en un autre",
 };
 const passwordSchema = new PasswordValidator()
   .is()
