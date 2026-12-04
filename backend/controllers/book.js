@@ -82,6 +82,7 @@ exports.modifyBook = (req, res) => {
         imageUrl: `${req.protocol}://${req.get("host")}/images/${req.file.filename}`,
       }
     : { ...req.body };
+
   function updateBook() {
     if (!Number(bookObject.year)) {
       if (req.file) {
