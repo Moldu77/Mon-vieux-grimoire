@@ -87,12 +87,12 @@ exports.modifyBook = (req, res) => {
       if (req.file) {
         fs.unlink(path.join("images", req.file.filename), () => {
           res.status(400).json({
-            message: "Le champ Year ne doit comporter que des chiffres.",
+            message: "Le champ Année ne doit comporter que des chiffres.",
           });
         });
       } else {
         res.status(400).json({
-          message: "Le champ Year ne doit comporter que des chiffres.",
+          message: "Le champ Année ne doit comporter que des chiffres.",
         });
       }
       return;
