@@ -86,7 +86,7 @@ exports.modifyBook = (req, res) => {
       }
     : { ...req.body };
 
-  // 1. On vérifie l'année AVANT 
+  // 1. On vérifie l'année AVANT
   if (!Number(bookObject.year)) {
     const message = "Le champ Année ne doit comporter que des chiffres.";
     if (req.file) {
@@ -117,6 +117,7 @@ exports.modifyBook = (req, res) => {
     }
   });
 };
+
 exports.deleteBook = (req, res) => {
   findBook(req, res, (book) => {
     const filename = book.imageUrl.split("/images/")[1];

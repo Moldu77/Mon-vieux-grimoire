@@ -7,6 +7,8 @@ const express = require("express");
 const userRoutes = require("./routes/user");
 const bookRoutes = require("./routes/book");
 const path = require("path");
+const fs = require("fs");
+fs.mkdirSync(path.join(__dirname, "images"), { recursive: true });
 
 const app = express();
 
