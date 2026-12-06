@@ -38,6 +38,9 @@ exports.getOneBook = (req, res, next) => {
     _id: req.params.id,
   })
     .then((book) => {
+      if (!book) {
+        return res.status(404).json({ message: "Le livre n'existe pas" });
+      }
       res.status(200).json(book);
     })
     .catch((error) => {
