@@ -86,42 +86,37 @@ exports.modifyBook = (req, res) => {
       }
     : { ...req.body };
 
-  function updateBook() {
-    if (!Number(bookObject.year)) {
-      if (req.file) {
-        fs.unlink(path.join("images", req.file.filename), () => {
-          res.status(400).json({
-            message: "Le champ Année ne doit comporter que des chiffres.",
-          });
-        });
-      } else {
-        res.status(400).json({
-          message: "Le champ Année ne doit comporter que des chiffres.",
-        });
-      }
-      return;
+  // 1. On vérifie l'année AVANT 
+  if (!Number(bookObject.year)) {
+    const message = "Le champ Année ne doit comporter que des chiffres.";
+    if (req.file) {
+      return fs.unlink(path.join("images", req.file.filename), () =>
+        res.status(400).json({ message }),
+      );
     }
-    Book.updateOne(
-      { _id: req.params.id },
-      { ...bookObject, _id: req.params.id },
-    )
-      .then(() => res.status(200).json({ message: "Livre modifié!" }))
-      .catch((error) => res.status(400).json({ error }));
+    return res.status(400).json({ message });
   }
 
   delete bookObject._userId;
+
+  // 2. Seulement si tout est valide : on cherche le livre, on supprime l'ancienne image et on met à jour
   findBook(req, res, (book) => {
+    const update = () =>
+      Book.updateOne(
+        { _id: req.params.id },
+        { ...bookObject, _id: req.params.id },
+      )
+        .then(() => res.status(200).json({ message: "Livre modifié!" }))
+        .catch((error) => res.status(400).json({ error }));
+
     if (req.file) {
       const filename = book.imageUrl.split("/images/")[1];
-      fs.unlink(`images/${filename}`, () => {
-        updateBook();
-      });
+      fs.unlink(`images/${filename}`, update);
     } else {
-      updateBook();
+      update();
     }
   });
 };
-
 exports.deleteBook = (req, res) => {
   findBook(req, res, (book) => {
     const filename = book.imageUrl.split("/images/")[1];
